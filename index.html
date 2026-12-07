@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Rounds">
+<title>Daily Rounds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e8483b'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' fill='%23121316'%3EDR%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121316; --card:#1b1d22; --card2:#23262d; --line:#2e323a;
+    --text:#f1efe9; --muted:#9a9ca3; --dim:#6b6e76;
+    --red:#e8483b; --gold:#f2b544; --green:#4cc38a; --blue:#5aa9e6;
+    --radius:18px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.45}
+  body{min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 0}
+  h1,h2,h3,.display{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:.01em;line-height:1.05}
+  h1{font-size:30px;font-weight:800;text-transform:uppercase}
+  h2{font-size:22px;font-weight:700;text-transform:uppercase;margin:26px 0 10px}
+  h3{font-size:19px;font-weight:700}
+  p{color:var(--muted)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--red);display:grid;place-items:center;font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;color:var(--bg);font-size:18px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+  .chip.red{background:rgba(232,72,59,.15);color:#ff7a6e}
+  .chip.gold{background:rgba(242,181,68,.15);color:var(--gold)}
+  .chip.green{background:rgba(76,195,138,.15);color:var(--green)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .hero{position:relative;overflow:hidden;padding:20px}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(232,72,59,.25),transparent 70%);pointer-events:none}
+  .hero .kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .hero h3{font-size:34px;font-weight:800;text-transform:uppercase;margin:6px 0 4px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .exlist{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+  .exlist span{font-size:12px;padding:4px 9px;border-radius:8px;background:var(--card2);color:#c9cad0}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:16px;transition:transform .08s ease,filter .15s}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:var(--card2);color:var(--text)}
+  .btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
+  .row{display:flex;gap:10px}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:11px;color:var(--muted);min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px}
+  .day b{font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-size:15px;color:var(--text);font-weight:700}
+  .day .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px}
+  .day.done .dot{background:var(--green);border-color:var(--green);color:#0b1a12}
+  .day.today{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+  .day .k{font-size:9.5px;line-height:1.1;text-transform:uppercase;letter-spacing:.03em}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat .n{font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-size:30px;font-weight:800}
+  .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+  .item .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;font-size:15px}
+  .item .t{font-weight:600}
+  .item .s{font-size:12.5px;color:var(--muted)}
+  .item .go{margin-left:auto;color:var(--dim);font-size:20px}
+  .k-Mobility{background:rgba(90,169,230,.15);color:var(--blue)}
+  .k-Strength{background:rgba(232,72,59,.15);color:#ff7a6e}
+  .k-MuayThai{background:rgba(242,181,68,.15);color:var(--gold)}
+  .k-Recovery{background:rgba(76,195,138,.15);color:var(--green)}
+  .k-Busy{background:var(--card2);color:var(--text)}
+  .tip{border-left:3px solid var(--gold);padding:12px 14px;background:var(--card);border-radius:0 14px 14px 0;color:#d6d6d9;font-size:14px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:rgba(18,19,22,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--safe-b));z-index:10}
+  nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  nav button{padding:8px 4px;border-radius:12px;font-size:12px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button svg{width:22px;height:22px}
+  nav button.on{color:var(--text)}
+  nav button.on svg{color:var(--red)}
+  /* library */
+  .ex{margin-bottom:8px}
+  .ex summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ex summary::-webkit-details-marker{display:none}
+  .ex[open] summary .plus{transform:rotate(45deg)}
+  .plus{font-size:22px;color:var(--dim);transition:transform .15s}
+  .ex .body{margin-top:10px;color:#cfd0d5;font-size:14px}
+  .prog{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .prog div{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--card2);color:var(--muted)}
+  .prog div.cur{background:rgba(232,72,59,.14);color:var(--text)}
+  .prog div b{color:var(--text)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .field:last-child{border-bottom:0}
+  .field label{font-weight:600}
+  .field small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+  input[type=date],select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
+  .switch{position:relative;width:48px;height:28px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:999px;transition:.2s}
+  .switch span::before{content:"";position:absolute;width:22px;height:22px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked+span{background:var(--red);border-color:var(--red)}
+  .switch input:checked+span::before{transform:translateX(20px)}
+  ul.rules{padding-left:18px;color:#cfd0d5;display:flex;flex-direction:column;gap:8px;font-size:14px}
+  ul.rules b{color:var(--text)}
+  /* player */
+  #player{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+  #player.show{display:flex}
+  .pl-top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 8px;gap:10px}
+  .pl-x{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:20px}
+  .pl-bar{height:4px;background:var(--card2);margin:0 16px;border-radius:4px;overflow:hidden}
+  .pl-bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s linear}
+  .pl-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 22px;gap:10px;max-width:560px;margin:0 auto;width:100%}
+  .pl-phase{font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase}
+  .pl-name{font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;font-size:clamp(34px,9vw,52px);text-transform:uppercase;line-height:1}
+  .pl-side{min-height:28px}
+  .ring{position:relative;width:min(64vw,270px);aspect-ratio:1}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:"Barlow Condensed",Inter,system-ui,sans-serif;font-weight:800;font-size:clamp(64px,20vw,96px)}
+  .pl-cue{color:#cfd0d5;font-size:15px;max-width:440px;min-height:66px}
+  .pl-next{font-size:13px;color:var(--muted)}
+  .pl-next b{color:var(--text)}
+  .pl-ctrl{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 16px calc(26px + var(--safe-b))}
+  .cbtn{width:58px;height:58px;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+  .cbtn svg{width:24px;height:24px}
+  .cbtn.big{width:80px;height:80px;background:var(--red)}
+  .cbtn.big svg{width:32px;height:32px}
+  .mode-work .pl-phase{color:var(--red)}
+  .mode-rest .pl-phase,.mode-prep .pl-phase{color:var(--blue)}
+  .finish{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;flex:1;padding:24px;max-width:480px;margin:0 auto}
+  .feel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  .feel button{padding:14px 6px;border-radius:14px;background:var(--card2);font-weight:600;border:2px solid transparent}
+  .feel button.on{border-color:var(--red)}
+  .muted{color:var(--muted)}
+  .sp{height:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<nav><div class="in">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</button>
+  <button data-tab="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M19 19v2H6"/></svg>Moves</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</div></nav>
+
+<div id="player"></div>
+
+<script>
+/* =========================================================
+   DAILY ROUNDS — calisthenics, mobility & Muay Thai prep
+   Everything lives in this one file. Edit EX (moves),
+   S (sessions) and SCHEDULE (weekday -> session) to tweak.
+   ========================================================= */
+
+/* ---------- Exercise library ----------
+   prog: one entry per phase (1 Foundation, 2 Build, 3 Fight-ready)
+   sides: true = done on left then right (time is per side) */
+const EX = {
+  // Mobility
+  catcow:{cat:"Mobility",name:"Cat-cow",cue:"On hands and knees. Inhale: drop the belly, lift the chest. Exhale: round the back. Slow, with the breath."},
+  ninety:{cat:"Mobility",name:"90/90 hip switches",cue:"Sit with both knees bent at 90°. Rotate both knees from side to side, chest tall. Hands behind you for support if needed."},
+  rockback:{cat:"Mobility",name:"Adductor rock-back",sides:true,cue:"On all fours, one leg straight out to the side, foot flat. Rock your hips back toward your heel, then forward. Gentle stretch along the inner thigh."},
+  frog:{cat:"Mobility",name:"Frog stretch",cue:"Knees wide on the floor, shins parallel, on your forearms. Slowly let your hips sink back. Breathe and relax into it; never force it."},
+  hipflexor:{cat:"Mobility",name:"Hip flexor stretch",sides:true,cue:"Half-kneeling. Squeeze the glute of the back leg, tuck your pelvis slightly and shift forward. Reach the same-side arm up."},
+  butterfly:{cat:"Mobility",name:"Butterfly fold",cue:"Soles of the feet together, knees out. Sit tall, then hinge forward from the hips with a long back."},
+  squathold:{cat:"Mobility",name:"Deep squat hold",cue:"Feet a bit wider than your hips, toes slightly out. Sink as low as comfortable, chest up, elbows pushing knees out. Hold a door frame if needed."},
+  child:{cat:"Mobility",name:"Child's pose",cue:"Knees wide, hips to heels, arms long in front. Breathe into your lower back."},
+  openbook:{cat:"Mobility",name:"Open book",sides:true,cue:"Lie on your side, knees bent and stacked. Open the top arm across to the other side, eyes following the hand. Knees stay together."},
+  thread:{cat:"Mobility",name:"Thread the needle",sides:true,cue:"On all fours, slide one arm under your body until the shoulder touches the floor, then open it up toward the ceiling."},
+  birddog:{cat:"Back",name:"Bird dog",cue:"On all fours, reach opposite arm and leg long, hold 2 s, switch. Keep your back flat like a table: no wobbling."},
+  sphinx:{cat:"Mobility",name:"Sphinx",cue:"Lie face down on your forearms, elbows under the shoulders. Let the lower back relax, shoulders away from your ears."},
+  wgs:{cat:"Mobility",name:"World's greatest stretch",sides:true,cue:"Lunge forward, hand on the floor inside the front foot, rotate the other arm to the ceiling. Return and repeat slowly."},
+  couch:{cat:"Mobility",name:"Couch stretch",sides:true,cue:"Back knee near the couch or a wall, shin up against it, front foot forward. Squeeze the glute and stay upright. Deep stretch at the front of the hip."},
+  pigeon:{cat:"Mobility",name:"Figure-4 stretch",sides:true,cue:"On your back, ankle across the opposite knee. Pull the bottom leg toward you. Felt in the outer hip and glute."},
+  straddle:{cat:"Mobility",name:"Straddle fold",cue:"Sit with legs wide, kneecaps pointing up. Walk your hands forward with a long back. A small range is fine."},
+  floorangel:{cat:"Back",name:"Floor angels",cue:"On your back, knees bent, arms in a goalpost shape on the floor. Slide the arms overhead and back down, keeping them in contact with the floor."},
+  breath:{cat:"Mobility",name:"Belly breathing",cue:"On your back, knees bent, one hand on the belly. In through the nose for 4, out for 6. Let the shoulders melt."},
+  kneesrock:{cat:"Mobility",name:"Knees-to-chest rock",cue:"Hug your knees to the chest and rock gently side to side. A massage for the lower back."},
+  twist:{cat:"Mobility",name:"Supine twist",sides:true,cue:"On your back, drop both knees to one side, arms wide, look the other way. Breathe."},
+  happybaby:{cat:"Mobility",name:"Happy baby",cue:"On your back, grab your feet or shins, knees wide toward the armpits. Rock gently."},
+  fold:{cat:"Mobility",name:"Standing forward fold",cue:"Soft knees, let the head and arms hang heavy. Sway gently side to side."},
+  horse:{cat:"Legs",prog:[
+    {name:"Horse stance (high)",cue:"Feet wide, toes slightly out, sink a little. Knees push out over the toes, chest up. Great for the adductors and Muay Thai base."},
+    {name:"Horse stance",cue:"Feet wide, toes slightly out, thighs heading toward parallel. Knees out, chest up, breathe."},
+    {name:"Horse stance (deep)",cue:"Thighs close to parallel, knees pushed out, back straight. Stay calm and breathe through the burn."}]},
+  // Warm-up
+  armcircles:{cat:"Warm-up",name:"Arm circles",cue:"Big, slow circles forward, then backward."},
+  wrists:{cat:"Warm-up",name:"Wrist prep",cue:"On all fours, gently rock over your hands with fingers forward, then sideways, then backward. Essential before push-ups and L-sits."},
+  scap:{cat:"Warm-up",name:"Scapula push-ups",cue:"High plank, arms straight. Squeeze the shoulder blades together, then push them apart. Small movement."},
+  inchworm:{cat:"Warm-up",name:"Inchworm",cue:"From standing, walk your hands out to a plank, then walk your feet to your hands. Bend the knees as much as you need."},
+  hipcircles:{cat:"Warm-up",name:"Hip circles",cue:"Hands on hips, big slow circles in both directions."},
+  legswings:{cat:"Warm-up",name:"Leg swings",sides:true,cue:"Hold a wall. Swing one leg front-to-back, then side-to-side. Loosens the hips for kicks."},
+  airsquat:{cat:"Warm-up",name:"Air squats",cue:"Easy pace, full range you're comfortable with, heels down."},
+  rope:{cat:"Muay Thai",name:"Jump rope (easy)",cue:"Light bounces on the balls of your feet, wrists turn the rope. No space? Skip without the rope."},
+  // Push
+  pushup:{cat:"Push",prog:[
+    {name:"Push-ups",cue:"Hands under shoulders, body in one straight line, chest close to the floor. When form breaks, keep going on an incline (hands on the couch)."},
+    {name:"Slow push-ups",cue:"3 seconds down, 1 second up. Body rigid, elbows about 45° from the body. Incline when form breaks."},
+    {name:"Diamond push-ups",cue:"Hands close together under the chest. Elbows brush your ribs. Switch to regular push-ups when form breaks."}]},
+  pike:{cat:"Push",prog:[
+    {name:"Pike push-ups (half range)",cue:"Hips high in an upside-down V. Bend the elbows to lower your head halfway to the floor, then press back. Builds shoulders."},
+    {name:"Pike push-ups",cue:"Hips high, lower the top of your head toward the floor between your hands, press back up. Elbows track back, not out."},
+    {name:"Elevated pike push-ups",cue:"Feet on the couch, hips high above the shoulders. Lower your head toward the floor and press up. Shoulder strength for handstand work."}]},
+  taps:{cat:"Core",name:"Plank shoulder taps",cue:"High plank, feet wide. Tap the opposite shoulder without letting your hips rock."},
+  // Back (no pull-up bar)
+  ytw:{cat:"Back",name:"Prone Y-T-W raises",cue:"Face down, forehead on a towel. Lift your arms into a Y, then a T, then a W, squeezing the shoulder blades, thumbs up. Your pulling work without a bar."},
+  superman:{cat:"Back",name:"Superman",cue:"Face down, lift arms, chest and legs slightly. Hold 2 s, lower, repeat. Keep the neck long and look at the floor."},
+  // Core
+  hollow:{cat:"Core",prog:[
+    {name:"Dead bug",cue:"On your back, arms up, knees over hips. Lower opposite arm and leg slowly while pressing the lower back into the floor. Safe for the back."},
+    {name:"Tucked hollow hold",cue:"Lower back glued to the floor, shoulders lifted, knees tucked toward the chest, arms reaching forward."},
+    {name:"Hollow hold",cue:"Lower back glued to the floor, legs and arms long and slightly off the ground. Bend the knees if your back lifts."}]},
+  lsit:{cat:"Core",prog:[
+    {name:"Tuck support",cue:"Sit with hands beside the hips (on books if your wrists prefer). Push down, lift your hips and feet off the floor, knees tucked. Short holds, rest, repeat."},
+    {name:"One-leg L-sit",cue:"Same support position, now extend one leg straight in front while the other stays tucked. Alternate legs between holds."},
+    {name:"L-sit",cue:"Hands on the floor or on books, push down hard, lift both straight legs in front of you. Hold as long as clean, rest, repeat."}]},
+  tucks:{cat:"Core",prog:[
+    {name:"Seated knee tucks",cue:"Sit, lean back on your hands, feet off the floor. Pull the knees to the chest, extend, repeat. Stop if your lower back complains."},
+    {name:"Tuck-ups",cue:"On your back, arms and legs long. Crunch up into a tuck, hugging the knees, then lower with control."},
+    {name:"V-ups",cue:"Lying long, lift straight legs and arms to meet in the middle (the 'V'). Lower slowly. Swap for tuck-ups when form breaks."}]},
+  sideplank:{cat:"Core",prog:[
+    {name:"Side plank (knees)",sides:true,cue:"On one forearm, knees bent and stacked, lift the hips into a straight line. Great for the obliques and the lower back."},
+    {name:"Side plank",sides:true,cue:"Forearm under shoulder, legs straight and stacked, hips high. Don't let them sag."},
+    {name:"Side plank hip dips",sides:true,cue:"In a full side plank, lower the hip toward the floor and lift it back high. Controlled."}]},
+  // Legs
+  squat:{cat:"Legs",prog:[
+    {name:"Bodyweight squats",cue:"Feet shoulder-width, sit back and down, knees follow the toes, chest up. Stand up tall and squeeze the glutes."},
+    {name:"Reverse lunges",sides:true,cue:"Step back and lower the back knee toward the floor, front shin vertical. Push through the front heel to stand."},
+    {name:"Bulgarian split squats",sides:true,cue:"Back foot on the couch, front foot far enough forward. Lower straight down, then drive up through the front heel."}]},
+  cossack:{cat:"Legs",prog:[
+    {name:"Cossack squat (supported)",cue:"Wide stance, shift to one side bending that knee, the other leg straight with toes up. Hold a chair or door frame. Alternate sides. Small range is fine."},
+    {name:"Cossack squat",cue:"Wide stance, sink into one leg, other leg straight with toes up, chest tall. Alternate sides slowly."},
+    {name:"Cossack squat (pause)",cue:"Full Cossack, 2-second pause at the bottom of each rep. Strong, mobile adductors for kicks."}]},
+  bridge:{cat:"Legs",prog:[
+    {name:"Glute bridge",cue:"On your back, knees bent, feet flat. Drive through the heels, lift the hips, squeeze the glutes at the top. Good for the lower back."},
+    {name:"Glute bridge (3 s hold)",cue:"Same bridge, hold 3 seconds at the top of every rep, ribs down."},
+    {name:"Single-leg glute bridge",sides:true,cue:"One foot on the floor, the other leg up. Lift the hips level, without twisting."}]},
+  // Muay Thai
+  stance:{cat:"Muay Thai",name:"Stance & footwork",cue:"Feet shoulder-width, lead foot forward, hands up at the eyebrows, chin down. Step forward, back and in circles. Stay light, always return to stance."},
+  shadow1:{cat:"Muay Thai",name:"Shadow: punches + teep",cue:"Jab, cross, then jab-cross-hook. Every few combos, throw a lead-leg teep (push kick). Hands always come back to your face."},
+  shadow2:{cat:"Muay Thai",name:"Shadow: kicks + knees",cue:"Slow, controlled roundhouse kicks: pivot on the standing foot, turn the hip over. Mix in knees while pulling an imaginary head down. Technique over height."},
+  shadow3:{cat:"Muay Thai",name:"Shadow: freestyle",cue:"Mix everything: punches, elbows, knees, kicks, teeps. Keep moving your feet. Breathe out sharply on every strike."},
+  ropefast:{cat:"Muay Thai",name:"Jump rope (fast)",cue:"Pick up the pace. Short, quick bounces, stay relaxed through the shoulders."},
+  sprawl:{cat:"Muay Thai",prog:[
+    {name:"Squat thrusts",cue:"Hands down, step or jump the feet back to a plank, back in, stand up. Steady rhythm."},
+    {name:"Sprawls",cue:"From your stance, drop the hands, kick the legs back and hips to the floor, then pop back up to stance with your guard up."},
+    {name:"Sprawl + 2 punches",cue:"Sprawl, pop back up to stance, throw a fast jab-cross, repeat."}]}
+};
+
+/* ---------- Sessions ----------
+   item: [exercise, workSeconds, restSeconds, sides?]
+   any number can be [phase1, phase2, phase3] */
+const I = (ex, work, rest, sides) => ({ex, work, rest, sides});
+const S = {
+  mobA:{title:"Hips & Adductors",kind:"Mobility",abbr:"Hips",desc:"Open the hips and inner thighs, the areas that feel tight for you.",
+    blocks:[{title:"Mobility flow",items:[
+      I("catcow",45,5),I("ninety",60,5),I("rockback",30,5),I("frog",[45,60,60],5),I("cossack",45,5),
+      I("hipflexor",30,5),I("butterfly",60,5),I("squathold",[45,60,60],5),I("openbook",30,5),I("child",45,0)]}]},
+  longA:{title:"Push & Core",kind:"Strength",abbr:"Push",desc:"Push-ups, pike push-ups, L-sit and core, plus back work to balance it out.",
+    blocks:[
+      {title:"Warm-up",items:[I("armcircles",30,5),I("catcow",30,5),I("wrists",45,5),I("scap",30,5),I("inchworm",45,15)]},
+      {title:"Push circuit",rounds:3,roundRest:45,items:[I("pushup",[40,40,45],20),I("ytw",40,20),I("pike",[30,35,40],30),I("taps",[30,40,40],30)]},
+      {title:"Core circuit",rounds:2,roundRest:30,items:[I("hollow",[30,30,35],15),I("lsit",[20,20,25],25),I("tucks",[30,30,35],15),I("superman",30,20)]},
+      {title:"Cool-down",items:[I("child",45,5),I("frog",60,5),I("twist",30,5),I("breath",45,0)]}]},
+  shadow:{title:"Shadow Rounds",kind:"MuayThai",abbr:"Thai",desc:"Muay Thai conditioning with no bag needed: rope and shadowboxing rounds.",
+    blocks:[
+      {title:"Warm-up",items:[I("rope",60,10),I("hipcircles",30,5),I("legswings",20,5),I("stance",60,15)]},
+      {title:"Rounds",items:[I("shadow1",[60,90,90],30),I("shadow2",[60,90,90],30),I("ropefast",[45,60,60],20),I("shadow3",[60,90,120],15)]},
+      {title:"Cool-down",items:[I("fold",30,0)]}]},
+  mobB:{title:"Back & Spine",kind:"Mobility",abbr:"Back",desc:"A kinder back: spine mobility, posture and the hips that pull on it.",
+    blocks:[{title:"Mobility flow",items:[
+      I("catcow",45,5),I("thread",30,5),I("birddog",60,5),I("sphinx",45,5),I("wgs",30,5),I("couch",30,5),
+      I("pigeon",30,5),I("straddle",60,5),I("horse",[30,40,45],5),I("floorangel",45,5),I("child",45,0)]}]},
+  snack:{title:"Legs & Core Snack",kind:"Strength",abbr:"Legs",desc:"A quick legs and core circuit. Short and sharp.",
+    blocks:[
+      {title:"Warm-up",items:[I("airsquat",30,5),I("hipcircles",30,10)]},
+      {title:"Circuit",rounds:3,roundRest:[30,25,20],items:[I("squat",[30,20,20],[15,12,10]),I("bridge",[30,30,20],[15,12,10]),I("hollow",[30,30,30],[15,12,10]),I("sideplank",[20,20,25],15)]}]},
+  longB:{title:"Legs, Core & Fight",kind:"Strength",abbr:"Legs+",desc:"Lower-body strength and core, then a Muay Thai finisher.",
+    blocks:[
+      {title:"Warm-up",items:[I("rope",60,10),I("hipcircles",30,5),I("legswings",20,5),I("airsquat",30,5),I("ninety",45,15)]},
+      {title:"Legs & core",rounds:[2,3,3],roundRest:45,items:[I("squat",[40,25,30],20),I("cossack",[30,40,40],20),I("bridge",[40,40,25],20),I("sideplank",[20,25,30],30)]},
+      {title:"Muay Thai finisher",items:[I("rope",45,20),I("shadow3",[60,90,90],30),I("sprawl",[20,30,30],30),I("shadow2",[45,60,60],20)]},
+      {title:"Cool-down",items:[I("frog",60,5),I("couch",30,5),I("pigeon",30,5),I("child",45,0)]}]},
+  recovery:{title:"Sunday Reset",kind:"Recovery",abbr:"Reset",desc:"Gentle and slow. Breathing and easy stretches to reset for the week.",
+    blocks:[{title:"Recovery flow",items:[
+      I("breath",60,5),I("kneesrock",45,5),I("twist",30,5),I("happybaby",60,5),I("butterfly",60,5),
+      I("ninety",60,5),I("catcow",45,5),I("child",60,5),I("squathold",45,5),I("fold",45,0)]}]},
+  micro:{title:"Busy Day (5 min)",kind:"Busy",abbr:"5'",desc:"For chaotic days, or between two LoL games. Something always beats nothing.",
+    blocks:[{title:"Quick flow",items:[
+      I("squathold",45,5),I("catcow",30,5),I("pushup",30,5),I("rockback",25,5),I("bridge",[30,30,20],5),I("hipflexor",25,5),I("hollow",30,0)]}]}
+};
+
+// JS getDay(): 0 = Sunday
+const SCHEDULE = {1:"mobA",2:"longA",3:"shadow",4:"mobB",5:"snack",6:"longB",0:"recovery"};
+const DAYNAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const PHASES = {1:{name:"Foundation",weeks:"Weeks 1–4",text:"Learn the moves, build the habit, and ease the tightness in your hips and back. Leave every session feeling like you could do a bit more."},
+                2:{name:"Build",weeks:"Weeks 5–8",text:"Longer work intervals and harder versions of each move: slow push-ups, full pikes, one-leg L-sits, lunges. The shadow rounds stretch to 90 s."},
+                3:{name:"Fight-ready",weeks:"Weeks 9+",text:"Diamond and elevated pike push-ups, L-sits, V-ups and Bulgarian split squats, plus 2-minute freestyle rounds. Time to book that first Muay Thai class."}};
+const TIPS = [
+  "Stretch to mild tension, never pain. The adductors open up over weeks, not in one session.",
+  "Missed Tuesday? Do the long session on Wednesday instead and skip the shadow rounds. No guilt.",
+  "Queue pop? The 5-minute Busy Day session fits between two LoL games.",
+  "Form beats reps. When a push-up gets ugly, finish the interval on an incline.",
+  "If your lower back complains during tuck-ups or V-ups, swap them for dead bugs.",
+  "Kids awake? Shadow rounds are great entertainment. Let them be your corner team.",
+  "Sleep and water do half the work. A short session after a good night beats a long one exhausted.",
+  "Breathe out on every strike in shadowboxing. It's the first habit Muay Thai coaches teach.",
+  "Consistency is the program. 10 minutes most days adds up to over 40 hours a year."
+];
+
+/* ---------- Storage ---------- */
+const store = {
+  get(k,d){try{const v=localStorage.getItem("dr."+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem("dr."+k,JSON.stringify(v));}catch(e){}}
+};
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parseIso = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
+const mondayOf = d => {const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const g=(x.getDay()+6)%7;x.setDate(x.getDate()-g);return x;};
+let settings = Object.assign({start:iso(new Date()),phase:"auto",sound:true,voice:true}, store.get("settings",{}));
+if(!store.get("settings",null)) store.set("settings",settings);
+let history = store.get("history",[]);
+const saveSettings = () => store.set("settings",settings);
+const saveHistory = () => store.set("history",history);
+
+function weekNum(){
+  const ms = mondayOf(new Date()) - mondayOf(parseIso(settings.start));
+  return Math.max(1, Math.round(ms/(7*864e5))+1);
+}
+function phase(){
+  if(settings.phase!=="auto") return Number(settings.phase);
+  const w = weekNum(); return w<=4?1:w<=8?2:3;
+}
+
+/* ---------- Session building ---------- */
+const v = (x,p) => Array.isArray(x)?x[p-1]:x;
+function exAt(id,p){const e=EX[id];if(!e.prog)return e;return Object.assign({},e,e.prog[p-1]);}
+function buildSteps(sid,p){
+  const s=S[sid]; const steps=[{kind:"prep",secs:10,title:"Get ready",cue:s.desc}];
+  s.blocks.forEach(b=>{
+    const R=v(b.rounds||1,p);
+    for(let r=0;r<R;r++){
+      b.items.forEach((it,ii)=>{
+        const e=exAt(it.ex,p);
+        const sides = it.sides!==undefined ? v(it.sides,p) : !!e.sides;
+        const w=v(it.work,p);
+        const base={kind:"work",ex:it.ex,title:e.name,cue:e.cue,block:b.title,round:R>1?`Round ${r+1}/${R}`:""};
+        if(sides){
+          steps.push(Object.assign({},base,{secs:w,side:"Left side"}));
+          steps.push({kind:"rest",secs:4,title:"Switch sides"});
+          steps.push(Object.assign({},base,{secs:w,side:"Right side"}));
+        } else steps.push(Object.assign({},base,{secs:w}));
+        let rest=v(it.rest||0,p); const last=ii===b.items.length-1;
+        const roundBreak = last && r<R-1;
+        if(roundBreak) rest=Math.max(rest,v(b.roundRest||0,p));
+        if(rest>0) steps.push({kind:"rest",secs:rest,title:roundBreak?"Round rest":rest<=6?"Next up":"Rest"});
+      });
+    }
+  });
+  while(steps.length && steps[steps.length-1].kind==="rest") steps.pop();
+  steps.forEach((st,k)=>{ if(st.kind!=="work") st.next=steps.slice(k+1).find(x=>x.kind==="work"); });
+  return steps;
+}
+const totalSecs = steps => steps.reduce((a,s)=>a+s.secs,0);
+const fmtMin = secs => `${Math.round(secs/60)} min`;
+const fmtClock = secs => {secs=Math.max(0,Math.ceil(secs));const m=Math.floor(secs/60),s=secs%60;return m?`${m}:${String(s).padStart(2,"0")}`:`${s}`;};
+function uniqueMoves(sid,p){const seen=new Set();const out=[];S[sid].blocks.forEach(b=>b.items.forEach(it=>{const n=exAt(it.ex,p).name;if(!seen.has(n)){seen.add(n);out.push(n);}}));return out;}
+
+/* ---------- History helpers ---------- */
+const doneOn = dateIso => history.filter(h=>h.date===dateIso);
+function streak(){
+  const days=new Set(history.map(h=>h.date)); let d=new Date(); let n=0;
+  if(!days.has(iso(d))) d.setDate(d.getDate()-1);
+  while(days.has(iso(d))){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function thisWeekCount(){const m=mondayOf(new Date());const set=new Set();for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);if(doneOn(iso(d)).length)set.add(i);}return set.size;}
+
+/* ---------- Views ---------- */
+const app=document.getElementById("app");
+let tab="home";
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function header(){
+  const p=phase(); const w=weekNum();
+  return `<div class="top"><div class="brand"><div class="logo">DR</div><h1>Daily Rounds</h1></div>
+    <span class="chip red">Week ${w} · ${PHASES[p].name}</span></div>`;
+}
+function sessionIcon(sid){const k=S[sid].kind;return `<div class="ico k-${k}">${esc(S[sid].abbr)}</div>`;}
+
+function viewHome(){
+  const p=phase(); const today=new Date(); const sid=SCHEDULE[today.getDay()];
+  const steps=buildSteps(sid,p); const done=doneOn(iso(today));
+  const doneToday = done.some(h=>h.session===sid);
+  const kindLabel={Mobility:"Mobility",Strength:"Strength",MuayThai:"Muay Thai",Recovery:"Recovery",Busy:"Quick"}[S[sid].kind];
+  const m=mondayOf(today);
+  let week="";
+  for(let i=0;i<7;i++){
+    const d=new Date(m);d.setDate(m.getDate()+i);
+    const s=SCHEDULE[d.getDay()]; const isT=iso(d)===iso(today); const dn=doneOn(iso(d)).length>0;
+    week+=`<div class="day ${isT?"today":""} ${dn?"done":""}"><b>${DAYNAMES[d.getDay()].slice(0,3)}</b><span class="k">${esc(S[s].abbr)}</span><span class="dot">${dn?"✓":""}</span></div>`;
+  }
+  const others=Object.keys(S).filter(k=>k!==sid).map(k=>{
+    const t=totalSecs(buildSteps(k,p));
+    return `<button class="item" data-start="${k}">${sessionIcon(k)}<div><div class="t">${esc(S[k].title)}</div><div class="s">${fmtMin(t)} · ${esc(S[k].desc)}</div></div><span class="go">›</span></button>`;
+  }).join("");
+  const tip=TIPS[(Math.floor(Date.now()/864e5))%TIPS.length];
+  return `${header()}
+  <div class="card hero">
+    <div class="kicker">${DAYNAMES[today.getDay()]} · Today</div>
+    <h3>${esc(S[sid].title)}</h3>
+    <p>${esc(S[sid].desc)}</p>
+    <div class="meta"><span class="chip">${fmtMin(totalSecs(steps))}</span><span class="chip gold">${kindLabel}</span>${doneToday?'<span class="chip green">✓ Done today</span>':""}</div>
+    <div class="exlist">${uniqueMoves(sid,p).map(n=>`<span>${esc(n)}</span>`).join("")}</div>
+    <button class="btn" data-start="${sid}">${doneToday?"Do it again":"Start session"} ▶</button>
+    ${doneToday?"":`<div class="sp"></div><button class="btn ghost" data-start="micro">No time? Do the 5-min version</button>`}
+  </div>
+  <h2>This week</h2>
+  <div class="week">${week}</div>
+  <div class="sp"></div>
+  <div class="stats">
+    <div class="stat"><div class="n">${streak()}</div><div class="l">Day streak</div></div>
+    <div class="stat"><div class="n">${thisWeekCount()}/7</div><div class="l">This week</div></div>
+    <div class="stat"><div class="n">${history.length}</div><div class="l">Sessions</div></div>
+  </div>
+  <h2>Tip</h2>
+  <div class="tip">${esc(tip)}</div>
+  <h2>Other sessions</h2>
+  <div class="list">${others}</div>
+  <div class="sp"></div><div class="sp"></div>`;
+}
+
+function viewPlan(){
+  const p=phase();
+  const order=[1,2,3,4,5,6,0];
+  const rows=order.map(d=>{const sid=SCHEDULE[d];return `<tr><td><b>${DAYNAMES[d].slice(0,3)}</b></td><td>${esc(S[sid].title)}<br><span class="muted" style="font-size:12.5px">${esc(S[sid].desc)}</span></td><td style="white-space:nowrap">${fmtMin(totalSecs(buildSteps(sid,p)))}</td></tr>`;}).join("");
+  const phases=[1,2,3].map(n=>`<div class="card" style="margin-bottom:8px;${n===p?"border-color:var(--red)":""}"><div class="row" style="justify-content:space-between;align-items:center"><h3>${n}. ${PHASES[n].name}</h3><span class="chip ${n===p?"red":""}">${PHASES[n].weeks}${n===p?" · now":""}</span></div><p style="margin-top:6px;font-size:14px">${PHASES[n].text}</p></div>`).join("");
+  return `${header()}
+  <h2 style="margin-top:4px">Your week</h2>
+  <div class="card" style="padding:6px 12px"><table><tr><th>Day</th><th>Session</th><th>Time</th></tr>${rows}</table></div>
+  <p style="margin-top:10px;font-size:13px">About 1h35 a week: five 10-minute days and two longer ones (Tuesday & Saturday).</p>
+  <h2>Phases</h2>
+  ${phases}
+  <h2>House rules</h2>
+  <div class="card"><ul class="rules">
+    <li><b>The 10 minutes are the habit.</b> On chaotic days (and with a newborn there will be many), do the 5-minute Busy Day session instead. A streak of short sessions beats a perfect plan you drop.</li>
+    <li><b>Swap freely.</b> Missed a long session? Do it the next day in place of the 10-minute one. Any session can be started from the Today screen.</li>
+    <li><b>Hips, adductors & back:</b> stretch to mild tension, never sharp pain. If your back complains on V-ups or tuck-ups, use dead bugs. Pain that lingers or radiates is worth a check with a physio.</li>
+    <li><b>Wrists first.</b> Never skip wrist prep before push-ups and L-sits.</li>
+    <li><b>Progress.</b> When an interval feels easy two sessions in a row, move to the next phase's version early (Settings → Phase).</li>
+    <li><b>Back to Muay Thai:</b> from week 9, or sooner if you feel ready, swap Saturday's session for a real class. Keep the 10-minute days. They'll make you a better, less stiff fighter.</li>
+    <li><b>Optional upgrade:</b> a doorway pull-up bar (~€25) would add real pulling work. Until then, Y-T-W raises and supermans balance the push work.</li>
+  </ul></div>
+  <div class="sp"></div><div class="sp"></div>`;
+}
+
+function viewLibrary(){
+  const p=phase(); const cats={};
+  Object.entries(EX).forEach(([id,e])=>{(cats[e.cat]=cats[e.cat]||[]).push([id,e]);});
+  const order=["Push","Back","Core","Legs","Mobility","Muay Thai","Warm-up"];
+  return `${header()}<p style="margin-bottom:6px">Every move in the program. Moves with three levels get harder with each phase; your current level is highlighted.</p>`+
+  order.filter(c=>cats[c]).map(c=>`<h2>${c}</h2>`+cats[c].map(([id,e])=>{
+    const cur=exAt(id,p);
+    const prog=e.prog?`<div class="prog">${e.prog.map((q,i)=>`<div class="${i+1===p?"cur":""}"><b>Phase ${i+1}: ${esc(q.name)}</b><br>${esc(q.cue)}</div>`).join("")}</div>`:"";
+    return `<details class="card ex"><summary><div><div class="t" style="font-weight:600">${esc(cur.name)}</div>${e.prog?'<div class="s muted" style="font-size:12px">3 levels</div>':""}</div><span class="plus">+</span></summary><div class="body">${e.prog?"":esc(e.cue)}${(cur.sides||e.sides)&&!e.prog?'<div style="margin-top:6px" class="muted">Both sides.</div>':""}${prog}</div></details>`;
+  }).join("")).join("")+`<div class="sp"></div><div class="sp"></div>`;
+}
+
+function viewSettings(){
+  return `${header()}
+  <h2 style="margin-top:4px">Settings</h2>
+  <div class="card">
+    <div class="field"><label>Program start<small>Week numbers and phases count from here.</small></label><input type="date" id="s-start" value="${settings.start}"></div>
+    <div class="field"><label>Phase<small>Auto moves up every 4 weeks.</small></label>
+      <select id="s-phase"><option value="auto">Auto (${PHASES[weekNum()<=4?1:weekNum()<=8?2:3].name})</option><option value="1">1 · Foundation</option><option value="2">2 · Build</option><option value="3">3 · Fight-ready</option></select></div>
+    <div class="field"><label>Beeps<small>Countdown and start sounds.</small></label><label class="switch"><input type="checkbox" id="s-sound" ${settings.sound?"checked":""}><span></span></label></div>
+    <div class="field"><label>Voice coach<small>Reads out each move, so you don't have to look at your phone.</small></label><label class="switch"><input type="checkbox" id="s-voice" ${settings.voice?"checked":""}><span></span></label></div>
+  </div>
+  <h2>Your data</h2>
+  <div class="card">
+    <p style="font-size:14px;margin-bottom:12px">Your history is saved in this browser only. Export it to move to another device.</p>
+    <div class="row"><button class="btn ghost small" id="s-export">Export</button><button class="btn ghost small" id="s-import">Import</button><button class="btn ghost small" id="s-reset" style="margin-left:auto;color:#ff7a6e">Reset</button></div>
+    <input type="file" id="s-file" accept="application/json" hidden>
+  </div>
+  <p style="font-size:12px;margin-top:14px">Not medical advice. Stop if anything hurts sharply.</p>
+  <div class="sp"></div><div class="sp"></div>`;
+}
+
+function render(){
+  app.innerHTML = tab==="home"?viewHome():tab==="plan"?viewPlan():tab==="library"?viewLibrary():viewSettings();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  app.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startSession(b.dataset.start));
+  if(tab==="settings") bindSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
+
+function bindSettings(){
+  const ph=document.getElementById("s-phase"); ph.value=settings.phase;
+  document.getElementById("s-start").onchange=e=>{if(e.target.value){settings.start=e.target.value;saveSettings();render();}};
+  ph.onchange=e=>{settings.phase=e.target.value;saveSettings();render();};
+  document.getElementById("s-sound").onchange=e=>{settings.sound=e.target.checked;saveSettings();};
+  document.getElementById("s-voice").onchange=e=>{settings.voice=e.target.checked;saveSettings();};
+  document.getElementById("s-export").onclick=()=>{
+    const blob=new Blob([JSON.stringify({settings,history},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`daily-rounds-${iso(new Date())}.json`;a.click();
+  };
+  const file=document.getElementById("s-file");
+  document.getElementById("s-import").onclick=()=>file.click();
+  file.onchange=async()=>{try{const d=JSON.parse(await file.files[0].text());if(d.settings)settings=Object.assign(settings,d.settings);if(Array.isArray(d.history))history=d.history;saveSettings();saveHistory();alert("Imported!");render();}catch(e){alert("That file couldn't be read.");}};
+  document.getElementById("s-reset").onclick=()=>{if(confirm("Delete all history and restart the program from today?")){history=[];settings.start=iso(new Date());settings.phase="auto";saveHistory();saveSettings();render();}};
+}
+
+/* ---------- Audio & voice ---------- */
+let actx=null;
+function beep(freq=660,dur=.12,vol=.25){
+  if(!settings.sound||!actx) return;
+  try{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);
+    o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+dur+.02);}catch(e){}
+}
+function say(text){
+  if(!settings.voice||!("speechSynthesis" in window)) return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=1.02;speechSynthesis.speak(u);}catch(e){}
+}
+const buzz = ms => {try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};
+let wakeLock=null;
+async function keepAwake(on){
+  try{
+    if(on&&"wakeLock" in navigator){wakeLock=await navigator.wakeLock.request("screen");}
+    else if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}
+  }catch(e){}
+}
+
+/* ---------- Player ---------- */
+const pl=document.getElementById("player");
+let P=null; // {sid, steps, i, remaining, running, endAt, timer, lastBeep}
+const ICON={
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5.5v13a1 1 0 0 1-1.55.83L7 13v5a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v5l9.45-6.33A1 1 0 0 1 18 5.5z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5.5v13a1 1 0 0 0 1.55.83L17 13v5a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v5L7.55 4.67A1 1 0 0 0 6 5.5z"/></svg>'
+};
+const C=2*Math.PI*110;
+
+function startSession(sid){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();}catch(e){}
+  const steps=buildSteps(sid,phase());
+  P={sid,steps,i:0,remaining:steps[0].secs,running:true,endAt:0,timer:null,lastBeep:null,startedAt:Date.now()};
+  pl.classList.add("show"); document.body.style.overflow="hidden";
+  keepAwake(true);
+  drawStep(); beginTimer();
+  say(`${S[sid].title}. Get ready. First: ${steps[1]?steps[1].title:""}`);
+}
+function beginTimer(){
+  clearInterval(P.timer);
+  P.endAt=Date.now()+P.remaining*1000;
+  P.timer=setInterval(tick,100);
+}
+function tick(){
+  if(!P||!P.running) return;
+  P.remaining=(P.endAt-Date.now())/1000;
+  const s=Math.ceil(P.remaining);
+  if(s<=3&&s>=1&&P.lastBeep!==s){P.lastBeep=s;beep(620,.1);}
+  if(P.remaining<=0){
+    if(P.i>=P.steps.length-1){finishSession();return;}
+    goTo(P.i+1,true); return;
+  }
+  updateTime();
+}
+function goTo(i,auto){
+  P.i=Math.max(0,Math.min(P.steps.length-1,i));
+  const st=P.steps[P.i]; P.remaining=st.secs; P.lastBeep=null;
+  drawStep();
+  if(st.kind==="work"){beep(880,.35,.3);buzz(200);say(st.title+(st.side?`, ${st.side}`:""));}
+  else if(st.title==="Switch sides"){beep(740,.2);say("Switch sides");}
+  else if(st.next){beep(440,.25);if(st.secs>6)say(`${st.title}. Next: ${st.next.title}`);else say(`Next: ${st.next.title}`);}
+  if(P.running) beginTimer(); else updateTime();
+}
+function elapsedBefore(i){let a=0;for(let k=0;k<i;k++)a+=P.steps[k].secs;return a;}
+function drawStep(){
+  const st=P.steps[P.i]; const s=S[P.sid];
+  const phaseLabel=st.kind==="work"?"Work":st.kind==="prep"?"Get ready":st.title;
+  const name=st.kind==="work"?st.title:(st.next?st.next.title:"Finish");
+  const cue=st.kind==="work"?st.cue:(st.kind==="prep"?st.cue:(st.next?st.next.cue:""));
+  const side=st.kind==="work"?st.side:(st.next&&st.next.side?st.next.side:"");
+  const nextWork=P.steps.slice(P.i+1).find(x=>x.kind==="work");
+  const nextLabel=st.kind==="work"?(nextWork?`Next: <b>${esc(nextWork.title)}${nextWork.side?` · ${nextWork.side}`:""}</b>`:"Last one, finish strong!"):(st.kind==="prep"?"":"Up next ↑");
+  const color=st.kind==="work"?"var(--red)":"var(--blue)";
+  pl.className="show mode-"+st.kind;
+  pl.innerHTML=`
+   <div class="pl-top"><button class="pl-x" id="pl-close" aria-label="Close">✕</button>
+     <div style="text-align:center;flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</div><div class="muted" style="font-size:12px">${esc(st.block||"")}${st.round?" · "+st.round:""}</div></div>
+     <div class="chip" id="pl-left" style="min-width:40px;justify-content:center"></div></div>
+   <div class="pl-bar"><i id="pl-prog"></i></div>
+   <div class="pl-main">
+     <div class="pl-phase">${esc(phaseLabel)}</div>
+     <div class="pl-name">${esc(name)}</div>
+     <div class="pl-side">${side?`<span class="chip ${st.kind==="work"?"red":""}">${esc(side)}</span>`:""}</div>
+     <div class="ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="110" fill="none" stroke="var(--card2)" stroke-width="12"/><circle id="pl-ring" cx="120" cy="120" r="110" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="num" id="pl-num"></div></div>
+     <div class="pl-cue">${esc(cue)}</div>
+     <div class="pl-next">${nextLabel}</div>
+   </div>
+   <div class="pl-ctrl">
+     <button class="cbtn" id="pl-prev" aria-label="Previous">${ICON.prev}</button>
+     <button class="cbtn big" id="pl-play" aria-label="Play/Pause">${P.running?ICON.pause:ICON.play}</button>
+     <button class="cbtn" id="pl-next" aria-label="Next">${ICON.next}</button>
+   </div>`;
+  document.getElementById("pl-close").onclick=closePlayer;
+  document.getElementById("pl-play").onclick=togglePlay;
+  document.getElementById("pl-prev").onclick=()=>{const st=P.steps[P.i];if(st.secs-P.remaining>3)goTo(P.i);else goTo(P.i-1);};
+  document.getElementById("pl-next").onclick=()=>{if(P.i>=P.steps.length-1)finishSession();else goTo(P.i+1);};
+  updateTime();
+}
+function updateTime(){
+  const st=P.steps[P.i]; const r=Math.max(0,P.remaining);
+  const num=document.getElementById("pl-num"); if(!num) return;
+  num.textContent=fmtClock(r);
+  document.getElementById("pl-ring").setAttribute("stroke-dashoffset",String(C*(1-r/st.secs)));
+  const tot=totalSecs(P.steps); const el=elapsedBefore(P.i)+(st.secs-r);
+  document.getElementById("pl-prog").style.width=(100*el/tot)+"%";
+  document.getElementById("pl-left").textContent=fmtClock(tot-el);
+}
+function togglePlay(){
+  P.running=!P.running;
+  if(P.running){beginTimer();}else{clearInterval(P.timer);P.remaining=Math.max(0,(P.endAt-Date.now())/1000);}
+  document.getElementById("pl-play").innerHTML=P.running?ICON.pause:ICON.play;
+}
+function closePlayer(force){
+  if(force!==true && P && !confirm("End this session? It won't be logged.")) return;
+  if(P) clearInterval(P.timer);
+  try{speechSynthesis.cancel();}catch(e){}
+  P=null; pl.className=""; pl.innerHTML=""; document.body.style.overflow=""; keepAwake(false); render();
+}
+function finishSession(){
+  clearInterval(P.timer);
+  beep(880,.15);setTimeout(()=>beep(990,.15),180);setTimeout(()=>beep(1180,.35),360);buzz([100,80,100,80,250]);
+  say("Session complete. Great work.");
+  const sid=P.sid, mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
+  let feel="good";
+  pl.className="show";
+  pl.innerHTML=`<div class="finish">
+    <div class="logo" style="width:64px;height:64px;font-size:30px;border-radius:18px">✓</div>
+    <h1 style="font-size:40px">Round complete</h1>
+    <p>${esc(S[sid].title)} · ${mins} min · ${PHASES[phase()].name}</p>
+    <div class="sp"></div>
+    <div style="font-weight:600">How did it feel?</div>
+    <div class="feel"><button data-f="easy">😌 Easy</button><button data-f="good" class="on">💪 Good</button><button data-f="hard">🥵 Hard</button></div>
+    <div class="sp"></div>
+    <button class="btn" id="fin-save">Save & finish</button>
+    <button class="btn ghost" id="fin-skip">Don't log it</button>
+  </div>`;
+  pl.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{feel=b.dataset.f;pl.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===b));});
+  document.getElementById("fin-save").onclick=()=>{history.push({date:iso(new Date()),session:sid,phase:phase(),mins,feel,at:Date.now()});saveHistory();closePlayer(true);};
+  document.getElementById("fin-skip").onclick=()=>closePlayer(true);
+}
+document.addEventListener("keydown",e=>{if(P&&e.code==="Space"){e.preventDefault();togglePlay();}});
+document.addEventListener("visibilitychange",()=>{if(P&&document.visibilityState==="visible"&&!wakeLock)keepAwake(true);});
+
+render();
+</script>
+</body>
+</html>
