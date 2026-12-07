@@ -322,7 +322,7 @@ const store = {
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const parseIso = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
 const mondayOf = d => {const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const g=(x.getDay()+6)%7;x.setDate(x.getDate()-g);return x;};
-let settings = Object.assign({start:iso(new Date()),phase:"auto",sound:true,voice:true}, store.get("settings",{}));
+let settings = Object.assign({start:iso(new Date()),phase:"auto",sound:true,voice:true,tapEach:false}, store.get("settings",{}));
 if(!store.get("settings",null)) store.set("settings",settings);
 let history = store.get("history",[]);
 const saveSettings = () => store.set("settings",settings);
@@ -480,6 +480,7 @@ function viewSettings(){
       <select id="s-phase"><option value="auto">Auto (${PHASES[weekNum()<=4?1:weekNum()<=8?2:3].name})</option><option value="1">1 · Foundation</option><option value="2">2 · Build</option><option value="3">3 · Fight-ready</option></select></div>
     <div class="field"><label>Beeps<small>Countdown and start sounds.</small></label><label class="switch"><input type="checkbox" id="s-sound" ${settings.sound?"checked":""}><span></span></label></div>
     <div class="field"><label>Voice coach<small>Reads out each move, so you don't have to look at your phone.</small></label><label class="switch"><input type="checkbox" id="s-voice" ${settings.voice?"checked":""}><span></span></label></div>
+    <div class="field"><label>Tap to start each exercise<small>The timer waits for you before every exercise, handy when you need time to get set up.</small></label><label class="switch"><input type="checkbox" id="s-tap" ${settings.tapEach?"checked":""}><span></span></label></div>
   </div>
   <h2>Your data</h2>
   <div class="card">
@@ -506,6 +507,7 @@ function bindSettings(){
   ph.onchange=e=>{settings.phase=e.target.value;saveSettings();render();};
   document.getElementById("s-sound").onchange=e=>{settings.sound=e.target.checked;saveSettings();};
   document.getElementById("s-voice").onchange=e=>{settings.voice=e.target.checked;saveSettings();};
+  document.getElementById("s-tap").onchange=e=>{settings.tapEach=e.target.checked;saveSettings();};
   document.getElementById("s-export").onclick=()=>{
     const blob=new Blob([JSON.stringify({settings,history},null,2)],{type:"application/json"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`daily-rounds-${iso(new Date())}.json`;a.click();
@@ -551,11 +553,19 @@ const C=2*Math.PI*110;
 function startSession(sid){
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();}catch(e){}
   const steps=buildSteps(sid,phase());
-  P={sid,steps,i:0,remaining:steps[0].secs,running:true,endAt:0,timer:null,lastBeep:null,startedAt:Date.now()};
+  P={sid,steps,i:0,remaining:steps[0].secs,running:false,waiting:true,endAt:0,timer:null,lastBeep:null,startedAt:Date.now()};
   pl.classList.add("show"); document.body.style.overflow="hidden";
   keepAwake(true);
+  drawStep();
+}
+function go(){
+  if(!P) return;
+  try{actx&&actx.resume&&actx.resume();}catch(e){}
+  const first=P.i===0&&P.steps[0].kind==="prep";
+  P.waiting=false; P.running=true;
+  if(first){P.startedAt=Date.now();say(`${S[P.sid].title}. Get ready. First: ${P.steps[1]?P.steps[1].title:""}`);}
+  else {const st=P.steps[P.i]; if(st.kind==="work"){beep(880,.35,.3);buzz(200);}}
   drawStep(); beginTimer();
-  say(`${S[sid].title}. Get ready. First: ${steps[1]?steps[1].title:""}`);
 }
 function beginTimer(){
   clearInterval(P.timer);
@@ -576,6 +586,11 @@ function tick(){
 function goTo(i,auto){
   P.i=Math.max(0,Math.min(P.steps.length-1,i));
   const st=P.steps[P.i]; P.remaining=st.secs; P.lastBeep=null;
+  if(auto && st.kind==="work" && settings.tapEach){
+    clearInterval(P.timer); P.running=false; P.waiting=true; drawStep();
+    beep(520,.2); say(st.title+(st.side?`, ${st.side}`:"")+". Tap start when ready."); return;
+  }
+  P.waiting=false;
   drawStep();
   if(st.kind==="work"){beep(880,.35,.3);buzz(200);say(st.title+(st.side?`, ${st.side}`:""));}
   else if(st.title==="Switch sides"){beep(740,.2);say("Switch sides");}
@@ -585,7 +600,7 @@ function goTo(i,auto){
 function elapsedBefore(i){let a=0;for(let k=0;k<i;k++)a+=P.steps[k].secs;return a;}
 function drawStep(){
   const st=P.steps[P.i]; const s=S[P.sid];
-  const phaseLabel=st.kind==="work"?"Work":st.kind==="prep"?"Get ready":st.title;
+  const phaseLabel=P.waiting?(P.i===0?"Ready when you are":"Get in position"):st.kind==="work"?"Work":st.kind==="prep"?"Get ready":st.title;
   const name=st.kind==="work"?st.title:(st.next?st.next.title:"Finish");
   const cue=st.kind==="work"?st.cue:(st.kind==="prep"?st.cue:(st.next?st.next.cue:""));
   const side=st.kind==="work"?st.side:(st.next&&st.next.side?st.next.side:"");
@@ -604,7 +619,8 @@ function drawStep(){
      <div class="pl-side">${side?`<span class="chip ${st.kind==="work"?"red":""}">${esc(side)}</span>`:""}</div>
      <div class="ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="110" fill="none" stroke="var(--card2)" stroke-width="12"/><circle id="pl-ring" cx="120" cy="120" r="110" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="num" id="pl-num"></div></div>
      <div class="pl-cue">${esc(cue)}</div>
-     <div class="pl-next">${nextLabel}</div>
+     ${P.waiting?`<button class="btn" id="pl-go" style="max-width:300px;font-size:19px;padding:18px">${P.i===0?"Start session":"Start"} ▶</button>
+     <div class="pl-next">${P.i===0?`${fmtMin(totalSecs(P.steps))} · ${P.steps.filter(x=>x.kind==="work").length} intervals`:nextLabel}</div>`:`<div class="pl-next">${nextLabel}</div>`}
    </div>
    <div class="pl-ctrl">
      <button class="cbtn" id="pl-prev" aria-label="Previous">${ICON.prev}</button>
@@ -613,6 +629,7 @@ function drawStep(){
    </div>`;
   document.getElementById("pl-close").onclick=closePlayer;
   document.getElementById("pl-play").onclick=togglePlay;
+  const gb=document.getElementById("pl-go"); if(gb) gb.onclick=go;
   document.getElementById("pl-prev").onclick=()=>{const st=P.steps[P.i];if(st.secs-P.remaining>3)goTo(P.i);else goTo(P.i-1);};
   document.getElementById("pl-next").onclick=()=>{if(P.i>=P.steps.length-1)finishSession();else goTo(P.i+1);};
   updateTime();
@@ -627,6 +644,7 @@ function updateTime(){
   document.getElementById("pl-left").textContent=fmtClock(tot-el);
 }
 function togglePlay(){
+  if(P.waiting){go();return;}
   P.running=!P.running;
   if(P.running){beginTimer();}else{clearInterval(P.timer);P.remaining=Math.max(0,(P.endAt-Date.now())/1000);}
   document.getElementById("pl-play").innerHTML=P.running?ICON.pause:ICON.play;
